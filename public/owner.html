@@ -92,7 +92,8 @@
 
   /* Karty firem */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-  .card { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; transition: border-color .15s; }
+  .card { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; transition: border-color .15s; width: 100%; min-width: 0; overflow: hidden; color: inherit; font: inherit; }
+  .card > * { min-width: 0; }
   .card:hover { border-color: var(--line-2); }
   .card .hd { display: flex; gap: 10px; align-items: center; }
   .av { width: 38px; height: 38px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line-2); display: grid; place-items: center; font-weight: 700; overflow: hidden; flex: none; }
@@ -113,9 +114,12 @@
   .meter.warn i { background: var(--amber); } .meter.over i { background: var(--red); }
   .meterlbl { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--ink-2); margin-bottom: 5px; }
   .spark { width: 100%; height: 38px; display: block; }
-  .card .foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-3); }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-3); }
+  .card .foot > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .foot > :last-child { flex: none; }
+  .card .hd .pill { flex: none; }
   .badge-bad { font-family: var(--mono); font-size: 12px; color: var(--red); background: var(--red-soft); padding: 2px 8px; border-radius: 999px; }
-  .card.add { place-items: center; min-height: 200px; border-style: dashed; color: var(--ink-2); font-weight: 600; }
+  .card.add { place-items: center; align-content: center; min-height: 200px; border-style: dashed; color: var(--ink-2); font-weight: 600; }
 
   /* Detail */
   .back { border: 0; background: none; color: var(--ink-2); padding: 0; margin-bottom: 14px; font-family: var(--mono); font-size: 13px; }
@@ -650,9 +654,15 @@
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", "spark"); svg.setAttribute("viewBox", "0 0 300 38"); svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
-    const vals = daily.map((d) => d.cost_usd || 0);
+    const raw = daily.map((d) => d.cost_usd || 0);
+    const slots = Math.max(raw.length, 30);
+    const vals = Array(slots - raw.length).fill(0).concat(raw);
     const max = Math.max(...vals, 0.0001);
-    const w = 300 / Math.max(vals.length, 1);
+    const w = 300 / slots;
+    const base = document.createElementNS(ns, "rect");
+    base.setAttribute("x", "0"); base.setAttribute("y", "37"); base.setAttribute("width", "300"); base.setAttribute("height", "1");
+    base.setAttribute("fill", "currentColor"); base.setAttribute("opacity", "0.12");
+    svg.append(base);
     vals.forEach((v, i) => {
       const h = Math.max(v > 0 ? 2 : 0, (v / max) * 34);
       const r = document.createElementNS(ns, "rect");
